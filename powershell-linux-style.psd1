@@ -7,7 +7,10 @@
     PowerShellVersion = '7.0'
     FunctionsToExport = @(
         'ls',
-        'grep'
+        'grep',
+        'cat',
+        'head',
+        'tail'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
