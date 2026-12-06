@@ -15,7 +15,12 @@
         'sort',
         'touch',
         'wc',
-        'find'
+        'find',
+        'rm',
+        'cp',
+        'mv',
+        'mkdir',
+        'which'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
