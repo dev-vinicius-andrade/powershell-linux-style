@@ -20,7 +20,12 @@
         'cp',
         'mv',
         'mkdir',
-        'which'
+        'which',
+        'env',
+        'cut',
+        'sed',
+        'awk',
+        'du'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
