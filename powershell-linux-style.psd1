@@ -10,7 +10,12 @@
         'grep',
         'cat',
         'head',
-        'tail'
+        'tail',
+        'uniq',
+        'sort',
+        'touch',
+        'wc',
+        'find'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
