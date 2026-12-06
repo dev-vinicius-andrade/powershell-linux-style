@@ -25,7 +25,11 @@
         'cut',
         'sed',
         'awk',
-        'du'
+        'du',
+        'chmod',
+        'tar',
+        'curl',
+        'wget'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
