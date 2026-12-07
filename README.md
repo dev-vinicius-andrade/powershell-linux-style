@@ -68,7 +68,7 @@ Highlights:
 
 PowerShell semantics differ from bash in places; the module documents each in comment-based help:
 
-- **No bundled short flags** — `grep -rl` must be written `grep -r -l` (PowerShell never splits `-rl`)
+- **Bundled short flags supported** — `ls -la`, `grep -rn` and friends bind through a module wrapper; multi-char aliases like `ls -rev` are untouched
 - **Case-insensitive aliases** — where GNU flag pairs differ only in case (`-s`/`-S`), one meaning wins and the other gets a long name: `tar -ChangeDir` instead of `-C`, `curl -RemoteName` instead of `-O`, `less -ChopLongLines` instead of `-S`
 - **`chmod`** — real Unix modes on Linux/macOS via `UnixFileMode`; on Windows maps only read-only attributes (with a warning)
 - **`sed -i`** — in-place editing not yet supported (warns and ignores)

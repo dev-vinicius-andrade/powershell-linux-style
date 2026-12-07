@@ -131,6 +131,8 @@ function DemoTerminal() {
   const [inView, setInView] = useState(false)
   const [display, setDisplay] = useState<Line[]>([])
   const [typing, setTyping] = useState(true)
+  const [paused, setPaused] = useState(false)
+  const pausedRef = useRef(false)
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   useEffect(() => {
@@ -152,6 +154,10 @@ function DemoTerminal() {
     let timer = 0
     const tick = () => {
       if (cancelled) return
+      if (pausedRef.current) {
+        timer = window.setTimeout(tick, 400)
+        return
+      }
       const scenario = DEMO[si % DEMO.length]
       if (li >= scenario.length) {
         setTyping(false)
@@ -194,10 +200,22 @@ function DemoTerminal() {
     return () => { cancelled = true; window.clearTimeout(timer) }
   }, [inView, reduced])
 
+  const togglePause = () => {
+    pausedRef.current = !pausedRef.current
+    setPaused(pausedRef.current)
+  }
+
   const staticScenario = DEMO[0]
   return (
     <div className="terminal demo-terminal" ref={ref} aria-label="looping terminal demo">
-      <div className="terminal-dots"><span /><span /><span /></div>
+      <div className="terminal-dots">
+        <span /><span /><span />
+        {!reduced && (
+          <button type="button" className="demo-toggle" aria-pressed={paused} onClick={togglePause}>
+            {paused ? 'resume' : 'pause'}
+          </button>
+        )}
+      </div>
       <pre>
         {reduced
           ? staticScenario.map((l, i) => (
@@ -246,7 +264,6 @@ export default function App() {
 
       <main>
         <section className="hero">
-          <p className="hero-kicker">pwsh 7+ · 26 commands · 277 pester tests</p>
           <h1>Your Linux fingers,<br />PowerShell's brain.</h1>
           <p className="hero-sub">
             GNU-style commands for PowerShell: <code>ls -la</code>, <code>grep -rn</code>,{' '}
@@ -256,23 +273,11 @@ export default function App() {
             <a className="btn-primary" href="#install">Get started</a>
             <a className="btn-secondary" href="#demo">Watch it run</a>
           </div>
-          <Terminal
-            lines={[
-              '$ ls -la',
-              'drwxr-xr-x  4 root root 4096 Dec 06 22:47 .',
-              '-rw-r--r--  1 root root  489 Dec 05 23:01 CLAUDE.md',
-              '$ grep -rn "TODO" ./src',
-              './src/commands/sed.ps1:41:  # TODO: in-place editing',
-              '$ tail -f app.log',
-              '[12:01:33] request GET /health 200 3ms',
-              '[12:01:34] request GET /health 200 2ms',
-            ]}
-          />
         </section>
 
         <section id="install" className="section">
-          <h2><span className="accent">01</span> Install</h2>
-          <p>One line on any OS with pwsh 7+. Also on Chocolatey — no build step either way.</p>
+          <h2>Install</h2>
+          <p>One line on any OS with pwsh 7+ — no build step, auto-loads in new sessions.</p>
           <Terminal
             lines={[
               '$ irm https://raw.githubusercontent.com/dev-vinicius-andrade/powershell-linux-style/main/install.ps1 | iex',
@@ -283,13 +288,13 @@ export default function App() {
         </section>
 
         <section id="demo" className="section">
-          <h2><span className="accent">02</span> See it run</h2>
-          <p>Real commands from the module, typed live and looping. Nothing here is a mock-up of what PowerShell could do — this is what it does.</p>
+          <h2>See it run</h2>
+          <p>Real commands from the module, typed live on a loop — pause it whenever you want to read.</p>
           <DemoTerminal />
         </section>
 
         <section id="usage" className="section">
-          <h2><span className="accent">03</span> Pipeline-native</h2>
+          <h2>Pipeline-native</h2>
           <p>
             Every command works in <code>|</code> chains exactly like bash. Text commands emit
             plain strings by default; object commands emit rich objects — the pipe never breaks.
@@ -321,6 +326,10 @@ export default function App() {
             ))}
           </div>
           <Terminal lines={['$ ' + picked.example, ...picked.out]} />
+          <p className="deviations">
+            Honest parity: where PowerShell semantics differ — grep emits match objects, aliases are
+            case-insensitive (tar spells <code>-C</code> as <code>-ChangeDir</code>) — each command's help documents it.
+          </p>
         </section>
 
         <section id="gallery" className="section">
@@ -337,7 +346,7 @@ export default function App() {
         </section>
 
         <section id="commands" className="section">
-          <h2><span className="accent">04</span> The commands</h2>
+          <h2>The commands</h2>
           {CATEGORIES.map((cat) => (
             <div key={cat} className="cmd-group">
               <h3 className="cmd-cat">{cat}</h3>
@@ -348,15 +357,11 @@ export default function App() {
               </div>
             </div>
           ))}
-          <p className="deviations">
-            Honest parity: where PowerShell semantics differ (no bundled short flags,
-            case-insensitive aliases), the deviation is documented in each command's help.
-          </p>
         </section>
       </main>
 
       <footer className="footer">
-        <span>MIT · built for pwsh 7+</span>
+        <span>MIT · pwsh 7+ · 26 commands · 286 tests</span>
         <a href="https://github.com/dev-vinicius-andrade/powershell-linux-style">dev-vinicius-andrade/powershell-linux-style</a>
       </footer>
     </div>

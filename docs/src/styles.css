@@ -170,6 +170,11 @@ body {
   background: var(--border);
 }
 
+.demo-terminal .terminal-dots {
+  display: flex;
+  align-items: center;
+}
+
 .terminal pre {
   padding: 1.2rem 1.4rem;
   overflow-x: auto;
@@ -300,6 +305,34 @@ body {
 /* showcase: live demo, playground, gallery */
 .demo-terminal pre {
   min-height: 9em;
+}
+
+.demo-toggle {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.15rem 0.55rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.demo-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+
+.demo-toggle[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.demo-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .cursor {
