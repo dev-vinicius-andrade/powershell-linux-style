@@ -47,7 +47,7 @@ ps | awk '{ print $1, $NF }'
 cut -d , -f 1,3 data.csv
 ```
 
-## The commands (25)
+## The commands (26)
 
 | Category | Commands |
 |---|---|

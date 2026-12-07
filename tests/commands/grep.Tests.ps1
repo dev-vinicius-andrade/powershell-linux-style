@@ -68,4 +68,20 @@ Describe 'grep' {
         $result = @(grep "nonexistent" "$testDir/file1.txt")
         $result.Count | Should -Be 0
     }
+
+    It 'caps results with -m (MaxCount)' {
+        Set-Content -Path "$testDir/many.txt" -Value "a1`na2`na3`na4`na5"
+        $result = @(grep -m 3 "a" "$testDir/many.txt")
+        $result.Count | Should -Be 3
+    }
+
+    It 'caps piped results with -m' {
+        $result = @('a','a','a','a' | grep -m 2 "a")
+        $result.Count | Should -Be 2
+    }
+
+    It 'survives multi-stage pipelines (grep | Measure-Object)' {
+        $count = ('a1','b2','a3' | grep -i "a" | Measure-Object).Count
+        $count | Should -Be 2
+    }
 }

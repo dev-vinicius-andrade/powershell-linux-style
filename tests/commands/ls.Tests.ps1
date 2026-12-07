@@ -33,7 +33,36 @@ Describe 'ls' {
 
     It 'formats long output with -l' {
         $result = @(ls -l $testDir)
-        $result[0] | Should -Match '^[\-d]rwx'
+        # Real permission bits: mode char, then 9 perm chars (r, w, x or -)
+        $result[0] | Should -Match '^[\-d][r\-][w\-][x\-][r\-][w\-][x\-][r\-][w\-][x\-]'
+    }
+
+    It 'shows long output with real owner, not blanks' {
+        $result = @(ls -l $testDir)
+        ($result[0] -split '\s+')[2] | Should -Not -Be ''
+    }
+
+    It 'sorts by size descending with -S (largest first)' {
+        Set-Content "$testDir/big.txt" ('x' * 500)
+        Set-Content "$testDir/small.txt" 'x'
+        # Files only: directories carry no Length property and sort last
+        $result = @(ls -S $testDir | Where-Object { -not $_.PSIsContainer })
+        $result[0].Name | Should -Be 'big.txt'
+        $result[1].Name | Should -Be 'small.txt' # 1 byte, ahead of the 0-byte files
+    }
+
+    It 'sorts by time descending with -t (newest first)' {
+        Set-Content "$testDir/older.txt" 'a'
+        Start-Sleep -Milliseconds 50
+        Set-Content "$testDir/newer.txt" 'b'
+        $result = @(ls -t $testDir)
+        ($result | Select-Object -First 1).Name | Should -Be 'newer.txt'
+    }
+
+    It 'accepts GNU bundled short flags (-la)' {
+        $result = @(ls -la $testDir)
+        $result.Count | Should -Be 4 # includes .hidden
+        $result[0] | Should -Match '^[\-d]' # long format
     }
 
     It 'accepts pipeline input' {

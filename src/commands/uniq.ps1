@@ -36,16 +36,16 @@ function uniq {
     )
 
     begin {
-        $script:pipelinePaths = [System.Collections.Generic.List[string]]::new()
-        $script:pipelineStrings = [System.Collections.Generic.List[string]]::new()
+        $pipelinePaths = [System.Collections.Generic.List[string]]::new()
+        $pipelineStrings = [System.Collections.Generic.List[string]]::new()
     }
 
     process {
         if ($null -ne $InputObject) {
             if ($InputObject -is [System.IO.FileInfo] -or $InputObject -is [System.IO.DirectoryInfo]) {
-                $script:pipelinePaths.Add($InputObject.FullName)
+                $pipelinePaths.Add($InputObject.FullName)
             } else {
-                $script:pipelineStrings.Add([string]$InputObject)
+                $pipelineStrings.Add([string]$InputObject)
             }
         }
     }
@@ -54,13 +54,13 @@ function uniq {
         # Merge explicit Path parameter with pipeline paths
         $allPaths = [System.Collections.Generic.List[string]]::new()
         if ($Path) { foreach ($p in $Path) { $allPaths.Add($p) } }
-        foreach ($p in $script:pipelinePaths) { $allPaths.Add($p) }
+        foreach ($p in $pipelinePaths) { $allPaths.Add($p) }
 
         # Collect all lines from either pipeline strings or file paths
         $allLines = [System.Collections.Generic.List[string]]::new()
 
-        if ($script:pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
-            foreach ($str in $script:pipelineStrings) {
+        if ($pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
+            foreach ($str in $pipelineStrings) {
                 $lines = $str -split "`n"
                 foreach ($line in $lines) {
                     $allLines.Add($line.TrimEnd("`r"))

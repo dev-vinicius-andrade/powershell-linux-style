@@ -25,13 +25,13 @@ function cut {
         [string]$Delimiter = "`t",
 
         [Alias('f')]
-        [string]$Fields,
+        [string[]]$Fields,
 
         [Alias('c')]
-        [string]$Characters,
+        [string[]]$Characters,
 
         [Alias('b')]
-        [string]$Bytes,
+        [string[]]$Bytes,
 
         [Alias('s')]
         [switch]$OnlyDelimited,
@@ -51,7 +51,7 @@ function cut {
 
         if ($Fields) {
             $set = [System.Collections.Generic.SortedSet[int]]::new()
-            foreach ($part in ($Fields -split ',')) {
+            foreach ($seg in $Fields) { foreach ($part in ($seg -split ',')) {
                 $part = $part.Trim()
                 if ([string]::IsNullOrEmpty($part)) { continue }
                 if ($part -match '^(\d+)-(\d+)$') {
@@ -61,13 +61,14 @@ function cut {
                 } elseif ($part -match '^\d+$') {
                     [void]$set.Add([int]$part)
                 }
+            }
             }
             $fieldIndices = $set
         }
 
         if ($Characters) {
             $set = [System.Collections.Generic.SortedSet[int]]::new()
-            foreach ($part in ($Characters -split ',')) {
+            foreach ($seg in $Characters) { foreach ($part in ($seg -split ',')) {
                 $part = $part.Trim()
                 if ([string]::IsNullOrEmpty($part)) { continue }
                 if ($part -match '^(\d+)-(\d+)$') {
@@ -78,12 +79,13 @@ function cut {
                     [void]$set.Add([int]$part)
                 }
             }
+            }
             $charIndices = $set
         }
 
         if ($Bytes) {
             $set = [System.Collections.Generic.SortedSet[int]]::new()
-            foreach ($part in ($Bytes -split ',')) {
+            foreach ($seg in $Bytes) { foreach ($part in ($seg -split ',')) {
                 $part = $part.Trim()
                 if ([string]::IsNullOrEmpty($part)) { continue }
                 if ($part -match '^(\d+)-(\d+)$') {
@@ -93,6 +95,7 @@ function cut {
                 } elseif ($part -match '^\d+$') {
                     [void]$set.Add([int]$part)
                 }
+            }
             }
             $byteIndices = $set
         }

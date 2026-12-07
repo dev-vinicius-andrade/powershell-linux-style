@@ -61,16 +61,16 @@ function tail {
     )
 
     begin {
-        $script:pipelinePaths = [System.Collections.Generic.List[string]]::new()
-        $script:pipelineStrings = [System.Collections.Generic.List[string]]::new()
+        $pipelinePaths = [System.Collections.Generic.List[string]]::new()
+        $pipelineStrings = [System.Collections.Generic.List[string]]::new()
     }
 
     process {
         if ($null -ne $InputObject) {
             if ($InputObject -is [System.IO.FileInfo] -or $InputObject -is [System.IO.DirectoryInfo]) {
-                $script:pipelinePaths.Add($InputObject.FullName)
+                $pipelinePaths.Add($InputObject.FullName)
             } else {
-                $script:pipelineStrings.Add([string]$InputObject)
+                $pipelineStrings.Add([string]$InputObject)
             }
         }
     }
@@ -79,17 +79,17 @@ function tail {
         # Merge explicit Path parameter with pipeline paths
         $allPaths = [System.Collections.Generic.List[string]]::new()
         if ($Path) { foreach ($p in $Path) { $allPaths.Add($p) } }
-        foreach ($p in $script:pipelinePaths) { $allPaths.Add($p) }
+        foreach ($p in $pipelinePaths) { $allPaths.Add($p) }
 
         # Handle pipeline string input (no file paths)
-        if ($script:pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
-            $joined = $script:pipelineStrings -join "`n"
+        if ($pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
+            $joined = $pipelineStrings -join "`n"
             if ($Bytes -gt 0) {
                 $len = $joined.Length
                 $start = [Math]::Max(0, $len - $Bytes)
                 Write-Output $joined.Substring($start)
             } else {
-                $linesArray = $script:pipelineStrings.ToArray()
+                $linesArray = $pipelineStrings.ToArray()
                 $count = [Math]::Min($Lines, $linesArray.Count)
                 $startIndex = $linesArray.Count - $count
                 for ($i = $startIndex; $i -lt $linesArray.Count; $i++) {

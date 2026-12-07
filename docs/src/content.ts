@@ -18,7 +18,7 @@ export const COMMANDS: CommandDoc[] = [
   { name: 'sort', category: 'Text processing', wraps: 'Sort-Object', flags: '-r -n -u -f -k', example: 'sort -rn -k2 scores.txt' },
   { name: 'uniq', category: 'Text processing', wraps: 'adjacent dedup', flags: '-c -d -u -i', example: 'sort data.txt | uniq -c' },
   { name: 'find', category: 'File ops', wraps: 'Get-ChildItem -Recurse', flags: '-name -type -size -mtime -maxdepth -iname', example: 'find . -name "*.log" -maxdepth 2' },
-  { name: 'cut', category: 'Text processing', wraps: 'field/char extraction', flags: '-d -f -c -b -s', example: 'cut -d , -f 1,3 data.csv' },
+  { name: 'cut', category: 'Text processing', wraps: 'field/char extraction', flags: '-d -f -c -b -s', example: 'cut -d ',' -f 1,3 data.csv' },
   { name: 'sed', category: 'Text processing', wraps: 's///, d, p', flags: '-e -n', example: 'sed s/foo/bar/g file.txt' },
   { name: 'awk', category: 'Text processing', wraps: 'simplified awk', flags: '-F', example: 'ps | awk "{ print $1, $NF }"' },
   { name: 'touch', category: 'File ops', wraps: 'New-Item / timestamps', flags: '-a -m -c -d -r', example: 'touch newfile.txt' },

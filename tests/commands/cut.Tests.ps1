@@ -34,6 +34,12 @@ Describe 'cut' {
             $result = $input | cut -f 2
             $result | Should -Be 'second'
         }
+
+        It '-f 1,3 binds unquoted comma lists (string[] parameter)' {
+            $input = "a`tb`tc`td"
+            $result = $input | cut -f 1,3
+            $result | Should -Be "a`tc"
+        }
     }
 
     Context 'Character extraction (-c)' {
@@ -87,6 +93,14 @@ Describe 'cut' {
             $input = "a`tb`tc`td"
             $result = $input | cut -f '2-'
             $result | Should -Be "b`tc`td"
+        }
+    }
+
+    Context 'Module wrapper (bundled-flag parsing)' {
+        It 'cut -d , -f 1,3 unquoted works through the loaded module' {
+            Import-Module "$PSScriptRoot/../../powershell-linux-style.psd1" -Force
+            $result = 'a,b,c' | cut -d ',' -f 1,3
+            $result | Should -Be 'a,c'
         }
     }
 }

@@ -81,16 +81,16 @@ function grep {
         if ($LineRegexp) { $Pattern = "^$Pattern$"; $selectParams.Pattern = $Pattern }
 
         # Collect pipeline strings separately from file paths
-        $script:pipelineStrings = [System.Collections.Generic.List[string]]::new()
-        $script:pipelinePaths = [System.Collections.Generic.List[string]]::new()
+        $pipelineStrings = [System.Collections.Generic.List[string]]::new()
+        $pipelinePaths = [System.Collections.Generic.List[string]]::new()
     }
 
     process {
         if ($null -ne $InputObject) {
             if ($InputObject -is [System.IO.FileInfo] -or $InputObject -is [System.IO.DirectoryInfo]) {
-                $script:pipelinePaths.Add($InputObject.FullName)
+                $pipelinePaths.Add($InputObject.FullName)
             } else {
-                $script:pipelineStrings.Add([string]$InputObject)
+                $pipelineStrings.Add([string]$InputObject)
             }
         }
     }
@@ -99,16 +99,25 @@ function grep {
         # Merge explicit Path parameter with pipeline paths
         $allPaths = [System.Collections.Generic.List[string]]::new()
         if ($Path) { foreach ($p in $Path) { $allPaths.Add($p) } }
-        foreach ($p in $script:pipelinePaths) { $allPaths.Add($p) }
+        foreach ($p in $pipelinePaths) { $allPaths.Add($p) }
 
         # Handle pipeline string input (no file paths)
-        if ($script:pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
-            foreach ($line in $script:pipelineStrings) {
+        if ($pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
+            $emitted = 0
+            foreach ($line in $pipelineStrings) {
+                if ($MaxCount -gt 0 -and $emitted -ge $MaxCount) { break }
                 $matchResults = @($line | Select-String @selectParams)
                 if ($InvertMatch) {
-                    if ($matchResults.Count -eq 0) { Write-Output $line }
+                    if ($matchResults.Count -eq 0) { Write-Output $line; $emitted++ }
                 } else {
+                    if ($MaxCount -gt 0) {
+                        $remaining = $MaxCount - $emitted
+                        if ($matchResults.Count -gt $remaining) {
+                            $matchResults = @($matchResults | Select-Object -First $remaining)
+                        }
+                    }
                     $matchResults
+                    $emitted += $matchResults.Count
                 }
             }
             return
@@ -132,6 +141,10 @@ function grep {
                 $matchedLineNums = @($results | Select-Object -ExpandProperty LineNumber)
                 $lineIdx = 0
                 $results = @($allLines | Where-Object { $lineIdx++; $lineIdx -notin $matchedLineNums })
+            }
+
+            if ($MaxCount -gt 0) {
+                $results = @($results | Select-Object -First $MaxCount)
             }
 
             if ($Quiet) {

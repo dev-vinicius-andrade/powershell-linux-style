@@ -44,8 +44,8 @@ function cat {
     )
 
     begin {
-        $script:pipelinePaths = [System.Collections.Generic.List[string]]::new()
-        $script:pipelineStrings = [System.Collections.Generic.List[string]]::new()
+        $pipelinePaths = [System.Collections.Generic.List[string]]::new()
+        $pipelineStrings = [System.Collections.Generic.List[string]]::new()
 
         # Resolve composite flags: -A = -vET, -e = -vE, -t = -vT
         if ($ShowAll) {
@@ -70,9 +70,9 @@ function cat {
     process {
         if ($null -ne $InputObject) {
             if ($InputObject -is [System.IO.FileInfo] -or $InputObject -is [System.IO.DirectoryInfo]) {
-                $script:pipelinePaths.Add($InputObject.FullName)
+                $pipelinePaths.Add($InputObject.FullName)
             } else {
-                $script:pipelineStrings.Add([string]$InputObject)
+                $pipelineStrings.Add([string]$InputObject)
             }
         }
     }
@@ -81,7 +81,7 @@ function cat {
         # Merge explicit Path parameter with pipeline paths
         $allPaths = [System.Collections.Generic.List[string]]::new()
         if ($Path) { foreach ($p in $Path) { $allPaths.Add($p) } }
-        foreach ($p in $script:pipelinePaths) { $allPaths.Add($p) }
+        foreach ($p in $pipelinePaths) { $allPaths.Add($p) }
 
         # Helper to format a single line according to active flags
         function Format-CatLine {
@@ -143,11 +143,11 @@ function cat {
         }
 
         # Process pipeline string input (no file paths)
-        if ($script:pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
+        if ($pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
             $lineNum = 0
             $nonblankCount = [ref]0
             $prevBlank = $false
-            foreach ($str in $script:pipelineStrings) {
+            foreach ($str in $pipelineStrings) {
                 $lines = $str -split "`n"
                 foreach ($line in $lines) {
                     # Remove trailing CR if present

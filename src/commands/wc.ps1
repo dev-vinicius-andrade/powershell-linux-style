@@ -35,8 +35,8 @@ function wc {
     )
 
     begin {
-        $script:pipelinePaths = [System.Collections.Generic.List[string]]::new()
-        $script:pipelineStrings = [System.Collections.Generic.List[string]]::new()
+        $pipelinePaths = [System.Collections.Generic.List[string]]::new()
+        $pipelineStrings = [System.Collections.Generic.List[string]]::new()
 
         # If no specific flag is set, show all counts
         $script:showAll = -not ($Lines -or $Words -or $Bytes -or $Chars)
@@ -45,9 +45,9 @@ function wc {
     process {
         if ($null -ne $InputObject) {
             if ($InputObject -is [System.IO.FileInfo] -or $InputObject -is [System.IO.DirectoryInfo]) {
-                $script:pipelinePaths.Add($InputObject.FullName)
+                $pipelinePaths.Add($InputObject.FullName)
             } else {
-                $script:pipelineStrings.Add([string]$InputObject)
+                $pipelineStrings.Add([string]$InputObject)
             }
         }
     }
@@ -83,11 +83,11 @@ function wc {
         # Merge explicit Path parameter with pipeline paths
         $allPaths = [System.Collections.Generic.List[string]]::new()
         if ($Path) { foreach ($p in $Path) { $allPaths.Add($p) } }
-        foreach ($p in $script:pipelinePaths) { $allPaths.Add($p) }
+        foreach ($p in $pipelinePaths) { $allPaths.Add($p) }
 
         # Process pipeline string input (no file paths)
-        if ($script:pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
-            $allText = $script:pipelineStrings -join "`n"
+        if ($pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
+            $allText = $pipelineStrings -join "`n"
             # Count newlines for line count (GNU wc counts newline characters)
             $lineCount = ([regex]::Matches($allText, "`n")).Count
             $wordCount = ($allText -split '\s+' | Where-Object { $_ -ne '' }).Count

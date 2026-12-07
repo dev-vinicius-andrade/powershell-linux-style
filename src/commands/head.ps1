@@ -35,16 +35,16 @@ function head {
     )
 
     begin {
-        $script:pipelinePaths = [System.Collections.Generic.List[string]]::new()
-        $script:pipelineStrings = [System.Collections.Generic.List[string]]::new()
+        $pipelinePaths = [System.Collections.Generic.List[string]]::new()
+        $pipelineStrings = [System.Collections.Generic.List[string]]::new()
     }
 
     process {
         if ($null -ne $InputObject) {
             if ($InputObject -is [System.IO.FileInfo] -or $InputObject -is [System.IO.DirectoryInfo]) {
-                $script:pipelinePaths.Add($InputObject.FullName)
+                $pipelinePaths.Add($InputObject.FullName)
             } else {
-                $script:pipelineStrings.Add([string]$InputObject)
+                $pipelineStrings.Add([string]$InputObject)
             }
         }
     }
@@ -53,19 +53,19 @@ function head {
         # Merge explicit Path parameter with pipeline paths
         $allPaths = [System.Collections.Generic.List[string]]::new()
         if ($Path) { foreach ($p in $Path) { $allPaths.Add($p) } }
-        foreach ($p in $script:pipelinePaths) { $allPaths.Add($p) }
+        foreach ($p in $pipelinePaths) { $allPaths.Add($p) }
 
         # Handle pipeline string input (no file paths)
-        if ($script:pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
+        if ($pipelineStrings.Count -gt 0 -and $allPaths.Count -eq 0) {
             if ($Bytes -gt 0) {
-                $joined = $script:pipelineStrings -join "`n"
+                $joined = $pipelineStrings -join "`n"
                 if ($joined.Length -gt $Bytes) {
                     $joined = $joined.Substring(0, $Bytes)
                 }
                 Write-Output $joined
             } else {
                 $count = 0
-                foreach ($line in $script:pipelineStrings) {
+                foreach ($line in $pipelineStrings) {
                     if ($count -ge $Lines) { break }
                     Write-Output $line
                     $count++

@@ -25,7 +25,7 @@ Showcase site for the `powershell-linux-style` PowerShell module: brings GNU-sty
 ## Operating Context
 
 - Module repo: `github/dev-vinicius-andrade/powershell-linux-style` (GitHub Pages serves from this repo at `/powershell-linux-style/`).
-- Real facts on hand: 25 commands, ~277 passing Pester tests, pwsh 7+ required, alias quirks (`-ChangeDir` on tar, `-RemoteName` on curl, no bundled short flags).
+- Real facts on hand: 26 commands, ~280 passing Pester tests, pwsh 7+ required, alias quirks (`-ChangeDir` on tar, `-RemoteName` on curl, GNU bundled short flags work via the module wrapper (ls -la binds as ls -l -a)).
 - Install decision (author, 2026-12-07): the site presents three official install paths — the `irm ... | iex` one-liner, Chocolatey, and winget. Repo status: `install.ps1` and Chocolatey packaging exist; a winget manifest does not yet, and README/packaging docs still say winget is not supported. Close that gap before shipping winget copy on the site.
 
 ## Capabilities and Constraints

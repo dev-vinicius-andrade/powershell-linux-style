@@ -62,11 +62,11 @@ function ls {
                 $items = @($items | Where-Object { $_.Name -notin '.', '..' })
             }
 
-            # Sorting
+            # Sorting — GNU ls -t (newest first) and -S (largest first) are descending
             if ($SortByTime) {
-                $items = @($items | Sort-Object LastWriteTime)
+                $items = @($items | Sort-Object LastWriteTime -Descending)
             } elseif ($SortBySize) {
-                $items = @($items | Sort-Object Length)
+                $items = @($items | Sort-Object Length -Descending)
             } else {
                 $items = @($items | Sort-Object Name)
             }
