@@ -103,7 +103,7 @@ const PLAYGROUND: { name: string; example: string; out: string[] }[] = [
   { name: 'grep', example: 'grep -rn "TODO" ./src', out: ['./src/commands/sed.ps1:41:  # TODO: in-place editing', './src/helpers/flags.ps1:12:  # TODO: cache flag map'] },
   { name: 'tail -f', example: 'tail -f app.log', out: ['[12:01:33] request GET /health 200 3ms', '[12:01:34] request GET /health 200 2ms'] },
   { name: 'sort', example: 'sort -rn -k2 scores.txt', out: ['91 ana', '87 bruno', '72 carla'] },
-  { name: 'cut', example: 'cut -d ',' -f 1,3 data.csv', out: ['name,role', 'ana,dev', 'bruno,ops'] },
+  { name: 'cut', example: "cut -d ',' -f 1,3 data.csv", out: ['name,role', 'ana,dev', 'bruno,ops'] },
   { name: 'sed', example: 'sed s/foo/bar/g file.txt', out: ['bar initialized', 'bar complete'] },
   { name: 'find', example: 'find . -name "*.log" -maxdepth 2', out: ['./logs/app.log', './logs/error.log'] },
   { name: 'wc', example: 'wc -l *.ps1', out: [' 41 deploy.ps1', ' 87 test.ps1', '128 total'] },
