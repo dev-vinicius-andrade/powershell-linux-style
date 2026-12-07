@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/09/nuspec.xsd">
+  <metadata>
+    <id>powershell-linux-style</id>
+    <version>0.1.0</version>
+    <title>powershell-linux-style</title>
+    <authors>Vinicius Andrade</authors>
+    <owners>dev-vinicius-andrade</owners>
+    <projectUrl>https://github.com/dev-vinicius-andrade/powershell-linux-style</projectUrl>
+    <iconUrl>https://raw.githubusercontent.com/dev-vinicius-andrade/powershell-linux-style/main/assets/icon.png</iconUrl>
+    <licenseUrl>https://github.com/dev-vinicius-andrade/powershell-linux-style/blob/main/LICENSE</licenseUrl>
+    <bugTrackerUrl>https://github.com/dev-vinicius-andrade/powershell-linux-style/issues</bugTrackerUrl>
+    <docsUrl>https://dev-vinicius-andrade.github.io/powershell-linux-style/</docsUrl>
+    <summary>Linux muscle memory for PowerShell 7+</summary>
+    <description>GNU-style Linux commands for PowerShell 7+. ls, grep, cat, head, tail -f, less, more, wc, sort, uniq, find, cut, sed, awk, touch, mkdir, rm, cp, mv, chmod, du, which, env, curl, wget, tar — pipeline-native and Pester-tested. Experience parity, not emulation.</description>
+    <tags>powershell linux bash gnu shell terminal cli admin</tags>
+    <dependencies>
+      <dependency id="powershell-core" version="7.0.0" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

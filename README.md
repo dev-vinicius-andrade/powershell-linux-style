@@ -1,0 +1,96 @@
+# powershell-linux-style
+
+GNU-style Linux commands for PowerShell 7+. Each function wraps a native cmdlet or binary under its familiar Linux name, with matching flags and pipeline behavior — **experience parity, not emulation**.
+
+![tests](https://img.shields.io/badge/pester%20tests-277%20passing-brightgreen) ![pwsh](https://img.shields.io/badge/pwsh-7.0%2B-blue)
+
+## Why
+
+You live in Linux terminals all day, then open a PowerShell prompt and `ls -la` fails, `grep -rn` needs different syntax, and `tail -f` doesn't exist. This module gives pwsh 7+ the same muscle memory: same command names, same flags, same pipeline expectations.
+
+## Install
+
+One line (pwsh 7+ on Windows, Linux, macOS):
+
+```powershell
+irm https://raw.githubusercontent.com/dev-vinicius-andrade/powershell-linux-style/main/install.ps1 | iex
+```
+
+That downloads the module into your per-user module path — no `Import-Module` needed afterwards, commands auto-load in new pwsh sessions.
+
+Other channels:
+
+- **PowerShell Gallery** (once published): `Install-Module powershell-linux-style -Scope CurrentUser`
+- **Chocolatey** (once the package is live): `choco install powershell-linux-style`
+- **From source**: clone the repo, then `Import-Module ./powershell-linux-style/powershell-linux-style.psd1 -Force`
+
+Publishing specs for the Gallery and Chocolatey live in `scripts/` and `packaging/`. winget does not handle PowerShell modules cleanly, so the one-liner and the Gallery are the primary paths.
+
+## Quick start
+
+```powershell
+# Linux-style listing
+ls -la
+
+# Search files the GNU way
+grep -rn "TODO" ./src
+
+# Watch a log live
+tail -f app.log
+
+# Pipeline chains work exactly like bash
+cat *.log | grep -i error | sort -u | head -n 20
+
+# Count, cut, awk — the classics
+wc -l *.ps1
+ps | awk '{ print $1, $NF }'
+cut -d , -f 1,3 data.csv
+```
+
+## The commands (25)
+
+| Category | Commands |
+|---|---|
+| File viewing | `cat`, `head`, `tail` (`tail -f` follows for real), `less`, `more` |
+| Text processing | `grep`, `sed`, `awk` (subset), `cut`, `sort`, `uniq`, `wc` |
+| File ops | `ls`, `find`, `touch`, `mkdir`, `rm`, `cp`, `mv`, `chmod`, `du` |
+| System | `which`, `env`, `ps`-adjacent process info via `Get-Process` wrappers |
+| Network / archive | `curl`, `wget`, `tar` |
+
+Highlights:
+
+- **Pipeline-native** — every command works in `|` chains and emits objects or strings PowerShell expects
+- **GNU flags** — `ls -la`, `grep -rni`, `sort -rn -k2`, `tail -n 20`
+- **Real follow mode** — `tail -f` polls for appended lines, resets on truncation/rotation
+- **Pester-tested** — 277 passing tests, one suite per command
+
+## Documented deviations
+
+PowerShell semantics differ from bash in places; the module documents each in comment-based help:
+
+- **No bundled short flags** — `grep -rl` must be written `grep -r -l` (PowerShell never splits `-rl`)
+- **Case-insensitive aliases** — where GNU flag pairs differ only in case (`-s`/`-S`), one meaning wins and the other gets a long name: `tar -ChangeDir` instead of `-C`, `curl -RemoteName` instead of `-O`, `less -ChopLongLines` instead of `-S`
+- **`chmod`** — real Unix modes on Linux/macOS via `UnixFileMode`; on Windows maps only read-only attributes (with a warning)
+- **`sed -i`** — in-place editing not yet supported (warns and ignores)
+- **`awk`** — simplified: field extraction (`{ print $1, $NF }`), patterns, `NR`/`NF`; not a full awk
+
+## Development
+
+```powershell
+# Run all tests
+Invoke-Pester -Path tests/
+
+# One command's suite
+Invoke-Pester -Path tests/commands/grep.Tests.ps1
+
+# Lint (requires PSScriptAnalyzer)
+Invoke-ScriptAnalyzer -Path src/ -Recurse
+```
+
+Structure: one `.ps1` per command under `src/commands/`, dot-sourced by `powershell-linux-style.psm1`; shared helpers in `src/helpers/`; Pester tests mirror the layout under `tests/`.
+
+See [CLAUDE.md](CLAUDE.md) for authoring conventions, and [docs/](docs/) for the GitHub Pages site (React + Vite, deploys at `/powershell-linux-style/`).
+
+## License
+
+MIT.
