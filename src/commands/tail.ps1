@@ -12,8 +12,15 @@ function tail {
         no -TotalCount equivalent for tail. Large files will be fully read
         into memory.
 
-        The -f/--Follow flag is not implemented in v1; it emits a warning
-        and returns the static last-N-lines result.
+        The -f/--Follow flag polls the file for growth every 250ms and
+        prints new lines as they are appended. If the file shrinks
+        (truncation/rotation), the position resets to the start of the
+        file. Follow mode supports exactly one file. A missing file at
+        start is an error (GNU tail retries; this version does not).
+
+        -FollowSeconds is a safety/test hook: when greater than 0, the
+        follow loop exits after that many seconds instead of following
+        until interrupted (Ctrl+C).
     .EXAMPLE
         tail -n 20 logfile.txt
     .EXAMPLE
@@ -22,6 +29,10 @@ function tail {
         tail -c 100 largefile.bin
     .EXAMPLE
         tail -v file1.txt file2.txt
+    .EXAMPLE
+        tail -f -n 5 logfile.txt   # follow until Ctrl+C
+    .EXAMPLE
+        tail -f -FollowSeconds 2 logfile.txt   # follow for 2 seconds
     #>
     [CmdletBinding()]
     param(
@@ -44,7 +55,9 @@ function tail {
         [switch]$VerboseHeaders,
 
         [Alias('f')]
-        [switch]$Follow
+        [switch]$Follow,
+
+        [double]$FollowSeconds = 0
     )
 
     begin {
@@ -63,11 +76,6 @@ function tail {
     }
 
     end {
-        # Emit follow warning if requested
-        if ($Follow) {
-            Write-Warning "tail: follow mode (-f) is not supported in this version."
-        }
-
         # Merge explicit Path parameter with pipeline paths
         $allPaths = [System.Collections.Generic.List[string]]::new()
         if ($Path) { foreach ($p in $Path) { $allPaths.Add($p) } }
@@ -93,6 +101,58 @@ function tail {
 
         # No paths and no pipeline strings — nothing to do
         if ($allPaths.Count -eq 0) { return }
+
+        # GNU-style follow mode: print last N lines, then poll for growth.
+        if ($Follow) {
+            if ($allPaths.Count -gt 1) {
+                Write-Error "tail: -f supports exactly one file"
+                return
+            }
+            $followPath = $allPaths[0]
+            if (-not (Test-Path -LiteralPath $followPath)) {
+                Write-Error "tail: cannot open '$followPath': No such file or directory"
+                return
+            }
+
+            $allLines = @(Get-Content -LiteralPath $followPath -ErrorAction SilentlyContinue)
+            if ($Lines -gt 0 -and $allLines.Count -gt 0) {
+                $count = [Math]::Min($Lines, $allLines.Count)
+                for ($i = $allLines.Count - $count; $i -lt $allLines.Count; $i++) {
+                    Write-Output $allLines[$i]
+                }
+            }
+            $shownLines = $allLines.Count
+            $lastSize = (Get-Item -LiteralPath $followPath).Length
+
+            # GNU truncation rule: if the file size shrinks, reset to the start.
+            # Growth is detected by size; new lines are printed by line count.
+            # Ctrl+C (SIGINT) interrupts Start-Sleep and terminates the loop naturally.
+            $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            while ($true) {
+                Start-Sleep -Milliseconds 250
+                $fileInfo = Get-Item -LiteralPath $followPath -ErrorAction SilentlyContinue
+                if ($null -eq $fileInfo) {
+                    # File vanished (e.g. rotated away): keep waiting for it to return.
+                    continue
+                }
+                if ($fileInfo.Length -lt $lastSize) {
+                    # Truncated or rotated: reset to the start of the file.
+                    $current = @(Get-Content -LiteralPath $followPath -ErrorAction SilentlyContinue)
+                    foreach ($line in $current) { Write-Output $line }
+                    $shownLines = $current.Count
+                    $lastSize = $fileInfo.Length
+                } elseif ($fileInfo.Length -gt $lastSize) {
+                    $current = @(Get-Content -LiteralPath $followPath -ErrorAction SilentlyContinue)
+                    for ($i = $shownLines; $i -lt $current.Count; $i++) {
+                        Write-Output $current[$i]
+                    }
+                    $shownLines = $current.Count
+                    $lastSize = $fileInfo.Length
+                }
+                if ($FollowSeconds -gt 0 -and $sw.Elapsed.TotalSeconds -ge $FollowSeconds) { break }
+            }
+            return
+        }
 
         $showHeaders = ($allPaths.Count -gt 1 -and -not $Quiet) -or $VerboseHeaders
 

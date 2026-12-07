@@ -87,17 +87,118 @@ Describe 'tail' {
         $headers[0] | Should -Match 'file1\.txt'
     }
 
-    It '-f emits a warning and still outputs last-N result' {
-        $result = @(tail -f -n 3 $testFile1 3>&1)
-        $warnings = $result | Where-Object { $_ -is [System.Management.Automation.WarningRecord] }
-        $warnings.Count | Should -BeGreaterOrEqual 1
-        $warnings[0].Message | Should -Match 'follow mode'
-        $outputLines = $result | Where-Object { $_ -is [string] }
-        $outputLines.Count | Should -Be 3
-    }
-
     It 'Empty file returns nothing' {
         $result = @(tail $emptyFile)
         $result.Count | Should -Be 0
+    }
+
+    Describe 'tail -f (follow mode)' {
+        BeforeEach {
+            $followFile = Join-Path $testDir "follow-$(New-Guid).txt"
+            @('seed-1', 'seed-2', 'seed-3') | Set-Content -Path $followFile
+        }
+
+        AfterEach {
+            Remove-Item -Path $followFile -Force -ErrorAction SilentlyContinue
+        }
+
+        It '-f -n 1 -FollowSeconds prints last line then appended lines' {
+            $appendJob = Start-Job -ScriptBlock {
+                param($path)
+                Start-Sleep -Milliseconds 600
+                Add-Content -Path $path -Value 'appended-a'
+                Add-Content -Path $path -Value 'appended-b'
+            } -ArgumentList $followFile
+            try {
+                $result = @(tail -f -n 1 -FollowSeconds 1.5 $followFile)
+            } finally {
+                Wait-Job $appendJob -Timeout 10 | Out-Null
+                Remove-Job $appendJob -Force
+            }
+            $result[0] | Should -Be 'seed-3'
+            $result | Should -Contain 'appended-a'
+            $result | Should -Contain 'appended-b'
+        }
+
+        It '-f -n 0 -FollowSeconds prints only appended lines' {
+            $appendJob = Start-Job -ScriptBlock {
+                param($path)
+                Start-Sleep -Milliseconds 600
+                Add-Content -Path $path -Value 'new-line-1'
+            } -ArgumentList $followFile
+            try {
+                $result = @(tail -f -n 0 -FollowSeconds 1.5 $followFile)
+            } finally {
+                Wait-Job $appendJob -Timeout 10 | Out-Null
+                Remove-Job $appendJob -Force
+            }
+            $result | Should -Not -Contain 'seed-1'
+            $result | Should -Not -Contain 'seed-2'
+            $result | Should -Not -Contain 'seed-3'
+            $result | Should -Contain 'new-line-1'
+        }
+
+        It '-f captures lines from two separate appends' {
+            $appendJob = Start-Job -ScriptBlock {
+                param($path)
+                Start-Sleep -Milliseconds 500
+                Add-Content -Path $path -Value 'wave-1'
+                Start-Sleep -Milliseconds 600
+                Add-Content -Path $path -Value 'wave-2'
+            } -ArgumentList $followFile
+            try {
+                $result = @(tail -f -n 0 -FollowSeconds 2.5 $followFile)
+            } finally {
+                Wait-Job $appendJob -Timeout 10 | Out-Null
+                Remove-Job $appendJob -Force
+            }
+            $result | Should -Contain 'wave-1'
+            $result | Should -Contain 'wave-2'
+        }
+
+        It '-f resets and prints from start after truncation' {
+            $appendJob = Start-Job -ScriptBlock {
+                param($path)
+                Start-Sleep -Milliseconds 500
+                Set-Content -Path $path -Value @('trunc-a', 'trunc-b')
+            } -ArgumentList $followFile
+            try {
+                $result = @(tail -f -n 0 -FollowSeconds 1.5 $followFile)
+            } finally {
+                Wait-Job $appendJob -Timeout 10 | Out-Null
+                Remove-Job $appendJob -Force
+            }
+            $result | Should -Contain 'trunc-a'
+            $result | Should -Contain 'trunc-b'
+            $result | Should -Not -Contain 'seed-1'
+        }
+
+        It '-f prints initial last-N lines then keeps following' {
+            $result = @(tail -f -n 2 -FollowSeconds 0.3 $followFile)
+            $result.Count | Should -Be 2
+            $result[0] | Should -Be 'seed-2'
+            $result[1] | Should -Be 'seed-3'
+        }
+
+        It '-f with 2 paths errors clearly' {
+            $second = Join-Path $testDir "follow2-$(New-Guid).txt"
+            'x' | Set-Content -Path $second
+            try {
+                $result = @(tail -f -FollowSeconds 0.3 $followFile $second 2>&1)
+                $errors = $result | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] }
+                $errors.Count | Should -BeGreaterOrEqual 1
+                ($errors[0].ToString()) | Should -Match 'exactly one'
+            } finally {
+                Remove-Item -Path $second -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It '-f with nonexistent path errors clearly' {
+            $missing = Join-Path $testDir 'does-not-exist.txt'
+            $result = @(tail -f -FollowSeconds 0.3 $missing 2>&1)
+            $errors = $result | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] }
+            $errors.Count | Should -BeGreaterOrEqual 1
+            ($errors[0].ToString()) | Should -Match 'No such file'
+        }
     }
 }
