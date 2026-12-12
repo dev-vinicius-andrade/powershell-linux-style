@@ -264,6 +264,14 @@ export default function App() {
     <div className="site">
       <header className="nav">
         <span className="nav-brand"><img src="favicon.svg" alt="" className="nav-icon" />powershell-<em>linux-style</em></span>
+        <input
+          type="search"
+          className="nav-search"
+          placeholder="Search commands…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="search commands"
+        />
         <nav>
           <a href="#install">install</a>
           <a href="#demo">demo</a>
@@ -357,15 +365,7 @@ export default function App() {
 
         <section id="commands" className="section">
           <h2>The commands</h2>
-          <input
-            type="search"
-            className="cmd-search"
-            placeholder="Search commands (e.g. grep, text, -r)"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="search commands"
-          />
-          {filtered !== null ? (
+                    {filtered !== null ? (
             filtered.length === 0 ? (
               <p className="cmd-empty">No commands match "{search}".</p>
             ) : (
