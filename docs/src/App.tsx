@@ -269,7 +269,12 @@ export default function App() {
           className="nav-search"
           placeholder="Search commands…"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            if (e.target.value.trim()) {
+              document.getElementById('commands')?.scrollIntoView({ behavior: 'smooth' })
+            }
+          }}
           aria-label="search commands"
         />
         <nav>
