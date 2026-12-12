@@ -249,6 +249,16 @@ function CommandCard({ name, wraps, flags, example }: (typeof COMMANDS)[number])
 export default function App() {
   const [sel, setSel] = useState(0)
   const picked = PLAYGROUND[sel]
+  const [search, setSearch] = useState('')
+  const q = search.trim().toLowerCase()
+  const filtered = q
+    ? COMMANDS.filter((c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.wraps.toLowerCase().includes(q) ||
+        c.flags.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q),
+      )
+    : null
 
   return (
     <div className="site">
@@ -347,16 +357,36 @@ export default function App() {
 
         <section id="commands" className="section">
           <h2>The commands</h2>
-          {CATEGORIES.map((cat) => (
-            <div key={cat} className="cmd-group">
-              <h3 className="cmd-cat">{cat}</h3>
+          <input
+            type="search"
+            className="cmd-search"
+            placeholder="Search commands (e.g. grep, text, -r)"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="search commands"
+          />
+          {filtered !== null ? (
+            filtered.length === 0 ? (
+              <p className="cmd-empty">No commands match "{search}".</p>
+            ) : (
               <div className="cmd-grid">
-                {COMMANDS.filter((c) => c.category === cat).map((c) => (
+                {filtered.map((c) => (
                   <CommandCard key={c.name} {...c} />
                 ))}
               </div>
-            </div>
-          ))}
+            )
+          ) : (
+            CATEGORIES.map((cat) => (
+              <div key={cat} className="cmd-group">
+                <h3 className="cmd-cat">{cat}</h3>
+                <div className="cmd-grid">
+                  {COMMANDS.filter((c) => c.category === cat).map((c) => (
+                    <CommandCard key={c.name} {...c} />
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
         </section>
       </main>
 
