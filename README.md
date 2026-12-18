@@ -1,3 +1,11 @@
+<div align="center">
+
+<a href="https://buymeacoffee.com/andradev.io"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
+
+If you support my work and want to keep me motivated to continue developing useful open source tools, consider [buying me a coffee](https://buymeacoffee.com/andradev.io) and also leave a GitHub star. ⭐
+
+</div>
+
 # powershell-linux-style
 
 GNU-style Linux commands for PowerShell 7+. Each function wraps a native cmdlet or binary under its familiar Linux name, with matching flags and pipeline behavior — **experience parity, not emulation**.
