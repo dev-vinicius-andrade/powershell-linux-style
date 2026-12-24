@@ -31,7 +31,8 @@
         'curl',
         'wget',
         'less',
-        'more'
+        'more',
+        'mlc'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
@@ -42,7 +43,7 @@
             Tags         = @('linux', 'bash', 'gnu', 'shell', 'cross-platform', 'cli', 'terminal')
             LicenseUri   = 'https://github.com/dev-vinicius-andrade/powershell-linux-style/blob/main/LICENSE'
             ProjectUri   = 'https://github.com/dev-vinicius-andrade/powershell-linux-style'
-            ReleaseNotes = '26 commands: ls, grep, cat, head, tail (-f), less, more, wc, sort, uniq, find, cut, sed, awk, touch, mkdir, rm, cp, mv, chmod, du, which, env, curl, wget, tar.'
+            ReleaseNotes = '27 commands: ls, grep, cat, head, tail (-f), less, more, wc, sort, uniq, find, cut, sed, awk, touch, mkdir, rm, cp, mv, chmod, du, which, env, curl, wget, tar, mlc.'
         }
     }
 }
