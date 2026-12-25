@@ -42,6 +42,18 @@ try {
     Copy-Item (Join-Path $src "$name.psm1") -Destination $dest -Force
     Copy-Item (Join-Path $src 'src') -Destination $dest -Recurse -Force
 
+    # Wire the module into the current user's profile (CurrentUser/CurrentHost)
+    # so it loads in every new session. Guarded: only append once.
+    $profileLine = "if (-not (Get-Module -Name '$name')) { Import-Module '$name' -ErrorAction SilentlyContinue }"
+    $profileDir = Split-Path $PROFILE -Parent
+    if ($profileDir -and -not (Test-Path $profileDir)) {
+        New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
+    }
+    $profileContent = if (Test-Path $PROFILE) { Get-Content $PROFILE -Raw -ErrorAction SilentlyContinue } else { '' }
+    if ($profileContent -notmatch [regex]::Escape($profileLine)) {
+        Add-Content -Path $PROFILE -Value $profileLine -Encoding utf8NoBOM
+    }
+
     Write-Host "Installed $name $version -> $dest" -ForegroundColor Green
     Write-Host 'Open a new pwsh window and try:  ls -la'
     Write-Host "(Already imported this session? Import-Module $name -Force)"
