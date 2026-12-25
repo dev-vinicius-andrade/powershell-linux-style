@@ -52,12 +52,27 @@ function mlc {
 
         if ($script:lines.Count -eq 0) { return }
 
-        # Execute collected lines sequentially
-        $scriptBlock = $script:lines -join "`n"
-        try {
-            Invoke-Expression $scriptBlock
-        } catch {
-            [Console]::Error.WriteLine($_.Exception.Message)
+        # Blank lines at the edges are delimiters (e.g. a trailing newline);
+        # interior blank lines are preserved as empty output below.
+        while ($script:lines.Count -gt 0 -and [string]::IsNullOrWhiteSpace($script:lines[0])) {
+            $script:lines.RemoveAt(0)
+        }
+        while ($script:lines.Count -gt 0 -and [string]::IsNullOrWhiteSpace($script:lines[-1])) {
+            $script:lines.RemoveAt($script:lines.Count - 1)
+        }
+        if ($script:lines.Count -eq 0) { return }
+
+        # Execute collected lines sequentially, one at a time
+        foreach ($line in $script:lines) {
+            if ([string]::IsNullOrWhiteSpace($line)) {
+                Write-Output ''
+                continue
+            }
+            try {
+                Invoke-Expression $line
+            } catch {
+                Write-Error -Message $_.Exception.Message
+            }
         }
     }
 }
