@@ -50,7 +50,8 @@
         'basename',
         'dirname',
         'uptime',
-        'stat'
+        'stat',
+        'seq'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
