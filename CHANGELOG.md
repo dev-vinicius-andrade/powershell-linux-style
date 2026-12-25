@@ -17,4 +17,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `FunctionsToExport` updated to 50 commands
+- `FunctionsToExport` updated to 51 commands
