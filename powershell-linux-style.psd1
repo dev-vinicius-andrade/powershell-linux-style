@@ -46,7 +46,9 @@
         'whoami',
         'clear',
         'tree',
-        'nproc'
+        'nproc',
+        'basename',
+        'dirname'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
