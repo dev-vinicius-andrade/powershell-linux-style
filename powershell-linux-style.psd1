@@ -55,7 +55,8 @@
         'xargs',
         'free',
         'alias',
-        'unalias'
+        'unalias',
+        'history'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
