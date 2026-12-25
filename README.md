@@ -10,7 +10,7 @@ If you support my work and want to keep me motivated to continue developing usef
 
 GNU-style Linux commands for PowerShell 7+. Each function wraps a native cmdlet or binary under its familiar Linux name, with matching flags and pipeline behavior — **experience parity, not emulation**.
 
-![tests](https://img.shields.io/badge/pester%20tests-474%20passing-brightgreen) ![pwsh](https://img.shields.io/badge/pwsh-7.0%2B-blue)
+![tests](https://img.shields.io/badge/pester%20tests-666%20passing-brightgreen) ![pwsh](https://img.shields.io/badge/pwsh-7.0%2B-blue)
 
 ## Why
 
@@ -55,7 +55,7 @@ ps | awk '{ print $1, $NF }'
 cut -d , -f 1,3 data.csv
 ```
 
-## The commands (39)
+## The commands (50)
 
 | Category | Commands |
 |---|---|
@@ -72,7 +72,7 @@ Highlights:
 - **Pipeline-native** — every command works in `|` chains and emits objects or strings PowerShell expects
 - **GNU flags** — `ls -la`, `grep -rni`, `sort -rn -k2`, `tail -n 20`
 - **Real follow mode** — `tail -f` polls for appended lines, resets on truncation/rotation
-- **Pester-tested** — 474 passing tests, one suite per command
+- **Pester-tested** — 666 passing tests, one suite per command
 
 ## Documented deviations
 
