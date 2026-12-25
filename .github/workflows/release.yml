@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PowerShell 7.4.6
+        run: |
+          curl -L -o /tmp/powershell.tar.gz https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/powershell-7.4.6-linux-x64.tar.gz
+          mkdir -p /tmp/pwsh
+          tar -xzf /tmp/powershell.tar.gz -C /tmp/pwsh
+          chmod +x /tmp/pwsh/pwsh
+          sudo ln -sf /tmp/pwsh/pwsh /usr/local/bin/pwsh
+          pwsh --version
+
+      - name: Install Pester 5.7.1
+        run: |
+          pwsh -NoProfile -Command "Set-PSRepository PSGallery -InstallationPolicy Trusted; Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck -AllowClobber; Import-Module Pester -RequiredVersion 5.7.1"
+
+      - name: Run Pester tests
+        run: |
+          pwsh -NoProfile -Command '$result = Invoke-Pester -Path tests/ -Output Detailed -CI -PassThru; if ($result.FailedCount -gt 0) { exit 1 }'
+
+  psgallery:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PowerShell 7.4.6
+        run: |
+          curl -L -o /tmp/powershell.tar.gz https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/powershell-7.4.6-linux-x64.tar.gz
+          mkdir -p /tmp/pwsh
+          tar -xzf /tmp/powershell.tar.gz -C /tmp/pwsh
+          chmod +x /tmp/pwsh/pwsh
+          sudo ln -sf /tmp/pwsh/pwsh /usr/local/bin/pwsh
+          pwsh --version
+
+      - name: Publish to PowerShell Gallery
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: |
+          pwsh -NoProfile -Command "Set-PSRepository PSGallery -InstallationPolicy Trusted; Publish-PSResource -Path . -Repository PSGallery -ApiKey \$env:PSGALLERY_API_KEY"
+
+  chocolatey:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fill checksum and pack
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $url = "https://github.com/dev-vinicius-andrade/powershell-linux-style/archive/refs/tags/v$version.tar.gz"
+          Invoke-WebRequest $url -OutFile $env:TEMP\module.tar.gz
+          $hash = (Get-FileHash $env:TEMP\module.tar.gz -Algorithm SHA256).Hash
+          $install = 'packaging/choco/tools/chocolateyInstall.ps1'
+          (Get-Content $install -Raw) -replace "-Checksum ''", "-Checksum '$hash'" | Set-Content $install -Encoding utf8
+          choco pack packaging/choco/powershell-linux-style.nuspec --outputdirectory $env:TEMP
+
+      - name: Push to Chocolatey
+        shell: pwsh
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          choco push $env:TEMP\powershell-linux-style.*.nupkg --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
