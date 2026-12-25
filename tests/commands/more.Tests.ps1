@@ -27,7 +27,8 @@ Describe "more" {
     It "delegates -c and -s to native binary args" {
         $echo = Join-Path $TestDrive "fake-more.sh"
         Set-Content $echo "#!/bin/sh`ncat > /dev/null`necho ARGS=`$*`n"
-        chmod +x $echo
+        # Native chmod can fail under a host-injected LD_LIBRARY_PATH; set mode via .NET.
+        [System.IO.File]::SetUnixFileMode($echo, [System.IO.UnixFileMode]::UserExecute -bor [System.IO.UnixFileMode]::UserRead -bor [System.IO.UnixFileMode]::UserWrite -bor [System.IO.UnixFileMode]::GroupRead -bor [System.IO.UnixFileMode]::OtherRead)
         Mock Get-Command { [pscustomobject]@{ Source = $echo } } -ParameterFilter { $Name -eq 'more' }
         $out = "x" | more -ClearScreen -Squeeze
         ($out -join " ") | Should -Match "ARGS=-c -s"
@@ -56,7 +57,8 @@ Describe "more" {
     It "-Squeeze alone passes -s" {
         $echo = Join-Path $TestDrive "fake-more2.sh"
         Set-Content $echo "#!/bin/sh`ncat > /dev/null`necho ARGS=`$*`n"
-        chmod +x $echo
+        # Native chmod can fail under a host-injected LD_LIBRARY_PATH; set mode via .NET.
+        [System.IO.File]::SetUnixFileMode($echo, [System.IO.UnixFileMode]::UserExecute -bor [System.IO.UnixFileMode]::UserRead -bor [System.IO.UnixFileMode]::UserWrite -bor [System.IO.UnixFileMode]::GroupRead -bor [System.IO.UnixFileMode]::OtherRead)
         Mock Get-Command { [pscustomobject]@{ Source = $echo } } -ParameterFilter { $Name -eq 'more' }
         $out = "y" | more -Squeeze
         ($out -join " ") | Should -Match "ARGS=-s"

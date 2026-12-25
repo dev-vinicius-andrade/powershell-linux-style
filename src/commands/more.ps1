@@ -54,7 +54,9 @@ function more {
     }
 
     end {
-        $pagerCmd = Get-Command more -CommandType Application -ErrorAction SilentlyContinue
+        # Get-Command can return several (e.g. /usr/bin/more and /bin/more);
+        # take only the first, or .Source becomes a joined string.
+        $pagerCmd = Get-Command more -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 
         # Merge explicit Path parameter with pipeline paths
         $allPaths = @()
@@ -67,20 +69,25 @@ function more {
         if ($Squeeze)     { $moreArgs += '-s' }
 
         if ($pagerCmd) {
-            if ($allPaths.Count -gt 0) {
-                # File paths go straight to the native pager as arguments
-                & $pagerCmd.Source @moreArgs @allPaths
-                return
+            # A host-injected LD_LIBRARY_PATH (e.g. a Nix glibc) can break
+            # system binaries like /usr/bin/more with a symbol lookup error.
+            # Clear it for the native call, then restore it.
+            $savedLdLibraryPath = $env:LD_LIBRARY_PATH
+            try {
+                $env:LD_LIBRARY_PATH = $null
+                if ($allPaths.Count -gt 0) {
+                    # File paths go straight to the native pager as arguments
+                    & $pagerCmd.Source @moreArgs @allPaths
+                } elseif ($pipelineLines.Count -gt 0) {
+                    # Pipeline content via stdin (pagers write to the host, return nothing)
+                    $pipelineLines | & $pagerCmd.Source @moreArgs
+                } else {
+                    # No input at all: let the native pager run with just its flags
+                    & $pagerCmd.Source @moreArgs
+                }
+            } finally {
+                $env:LD_LIBRARY_PATH = $savedLdLibraryPath
             }
-
-            # Pipeline content via stdin (pagers write to the host, return nothing)
-            if ($pipelineLines.Count -gt 0) {
-                $pipelineLines | & $pagerCmd.Source @moreArgs
-                return
-            }
-
-            # No input at all: let the native pager run with just its flags
-            & $pagerCmd.Source @moreArgs
             return
         }
 
