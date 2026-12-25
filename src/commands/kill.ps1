@@ -102,12 +102,18 @@ function kill {
                 $PSCmdlet.ThrowTerminatingError($err)
             }
 
+            $wasRunning = $null -ne (Get-Process -Id $pidValue -ErrorAction SilentlyContinue)
             try {
                 Stop-Process -Id $pidValue -Force:$force -ErrorAction Stop
             } catch {
-                $ex = [System.Management.Automation.ErrorRecord]::new(
-                    $_.Exception, 'KillNoSuchProcess', 'ObjectNotFound', $pidValue)
-                $PSCmdlet.ThrowTerminatingError($ex)
+                # Process exited between the existence check and Stop-Process:
+                # goal already achieved, not an error. A PID that never
+                # existed still errors, matching Linux kill.
+                if (-not $wasRunning) {
+                    $ex = [System.Management.Automation.ErrorRecord]::new(
+                        $_.Exception, 'KillNoSuchProcess', 'ObjectNotFound', $pidValue)
+                    $PSCmdlet.ThrowTerminatingError($ex)
+                }
             }
 
             if ($VerboseOutput) {

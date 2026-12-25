@@ -2,7 +2,17 @@ BeforeAll {
     . "$PSScriptRoot/../../src/commands/kill.ps1"
 
     function Start-SleepProcess {
-        $proc = Start-Process -FilePath 'sleep' -ArgumentList '30' -PassThru
+        # Clear LD_LIBRARY_PATH for the child: the pwsh wrapper in this
+        # environment sets it to a nix glibc, which breaks native binaries
+        # like /usr/bin/sleep (undefined __pointer_chk_guard), so they exit
+        # instantly before kill can run.
+        $savedLd = $env:LD_LIBRARY_PATH
+        Remove-Item Env:LD_LIBRARY_PATH -ErrorAction SilentlyContinue
+        try {
+            $proc = Start-Process -FilePath 'sleep' -ArgumentList '30' -PassThru
+        } finally {
+            if ($null -ne $savedLd) { $env:LD_LIBRARY_PATH = $savedLd }
+        }
         $script:procs += $proc
         return $proc
     }
@@ -92,7 +102,15 @@ Describe 'kill' {
     }
 
     It 'Kills a child process spawned in the test' {
-        $child = Start-Process -FilePath (Join-Path $PSHOME 'pwsh') -ArgumentList '-NoProfile', '-Command', 'Start-Sleep -Seconds 30' -PassThru
+        # Same LD_LIBRARY_PATH issue as Start-SleepProcess: native pwsh
+        # binary dies instantly if it inherits the nix glibc path.
+        $savedLd = $env:LD_LIBRARY_PATH
+        Remove-Item Env:LD_LIBRARY_PATH -ErrorAction SilentlyContinue
+        try {
+            $child = Start-Process -FilePath (Join-Path $PSHOME 'pwsh') -ArgumentList '-NoProfile', '-Command', 'Start-Sleep -Seconds 30' -PassThru
+        } finally {
+            if ($null -ne $savedLd) { $env:LD_LIBRARY_PATH = $savedLd }
+        }
         $script:procs += $child
         kill $child.Id
         Wait-ProcessExit $child | Should -BeTrue
