@@ -48,7 +48,8 @@
         'tree',
         'nproc',
         'basename',
-        'dirname'
+        'dirname',
+        'uptime'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
