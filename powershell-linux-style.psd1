@@ -52,7 +52,10 @@
         'uptime',
         'stat',
         'seq',
-        'xargs'
+        'xargs',
+        'free',
+        'alias',
+        'unalias'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
