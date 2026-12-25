@@ -49,7 +49,8 @@
         'nproc',
         'basename',
         'dirname',
-        'uptime'
+        'uptime',
+        'stat'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
