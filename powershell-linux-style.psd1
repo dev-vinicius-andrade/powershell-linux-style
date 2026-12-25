@@ -45,7 +45,8 @@
         'hostname',
         'whoami',
         'clear',
-        'tree'
+        'tree',
+        'nproc'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
