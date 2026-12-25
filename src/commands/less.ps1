@@ -17,7 +17,9 @@ function less {
         - GNU -f (force open) has no mapping; -F (quit if one screen) is spelled
           out as -QuitIfOneScreen, because -f would collide with -F
           case-insensitively.
-        - Pagers write to the host and return nothing on the pipeline.
+        - The native pager writes to the host; the built-in fallback pages
+          via Out-Host and also returns the (optionally numbered) lines on
+          the pipeline, so scripted capture works without a native less.
     .EXAMPLE
         less ./longfile.log
     .EXAMPLE
@@ -88,12 +90,15 @@ function less {
             # Non-interactive (no TTY): native less prints plainly, and its
             # output flows on the pipeline so chains and tests can capture it.
             # Interactive use keeps the full-screen pager via the host.
+            $LASTEXITCODE = 0
             if ($Path) {
                 & $lessExe @lessArgs @Path
             } else {
                 $lines | & $lessExe @lessArgs
             }
-            if ($LASTEXITCODE -ne 0) {
+            # A .ps1 pager (e.g. a test double) does not set $LASTEXITCODE;
+            # only treat a non-zero value as failure.
+            if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
                 $ex = [System.Management.Automation.ApplicationFailedException]::new("less: exited with status $LASTEXITCODE")
                 $err = [System.Management.Automation.ErrorRecord]::new($ex, 'LessNonZeroExit', 'OperationStopped', $null)
                 $PSCmdlet.ThrowTerminatingError($err)
@@ -124,11 +129,14 @@ function Invoke-BuiltinPager {
 
     if ($LineNumbers) {
         for ($i = 0; $i -lt $content.Count; $i++) {
-            Out-Host -InputObject ('{0,6} {1}' -f ($i + 1), $content[$i]) -Paging
+            $formatted = '{0,6} {1}' -f ($i + 1), $content[$i]
+            Out-Host -InputObject $formatted -Paging
+            $formatted
         }
     } else {
         foreach ($line in $content) {
             Out-Host -InputObject $line -Paging
+            $line
         }
     }
 }

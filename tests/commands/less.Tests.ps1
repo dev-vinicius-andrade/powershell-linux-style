@@ -62,10 +62,10 @@ Describe 'less' {
         $output | Should -BeNullOrEmpty
     }
 
-    It 'returns nothing on the pipeline when using the builtin pager fallback' {
+    It 'returns the paged content on the pipeline when using the builtin pager fallback' {
         Mock Get-Command { $null } -ParameterFilter { $Name -eq 'less' }
         Mock Out-Host -ParameterFilter { $Paging -eq $true }
         $result = 'text' | less
-        $result | Should -BeNullOrEmpty -Because 'pagers write to the host only'
+        $result | Should -Be 'text' -Because 'fallback returns lines so scripted capture works without a native less'
     }
 }
