@@ -58,4 +58,5 @@ export const COMMANDS: CommandDoc[] = [
   { name: 'unalias', category: 'System', wraps: 'Remove-Alias', flags: '-a', example: 'unalias ll' },
   { name: 'history', category: 'System', wraps: 'Get-History', flags: '-c -a -r -w -p -d', example: 'history 20' },
   { name: 'mlc', category: 'System', wraps: 'multi-line command runner', flags: '-e', example: 'mlc' },
+  { name: 'input', category: 'System', wraps: 'Get-Content', flags: '-n -r -e', example: 'input file.txt | grep foo' },
 ]
