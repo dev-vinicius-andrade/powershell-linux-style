@@ -56,7 +56,8 @@
         'free',
         'alias',
         'unalias',
-        'history'
+        'history',
+        'input'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
