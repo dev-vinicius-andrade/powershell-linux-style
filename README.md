@@ -67,6 +67,34 @@ cut -d , -f 1,3 data.csv
 | Archive | `tar` |
 | Shell / session | `echo`, `pwd`, `date`, `hostname`, `whoami`, `clear` |
 
+## Redirection
+
+Output redirection is native PowerShell, same as Linux:
+
+- `>` overwrites the file; `>>` appends to it.
+
+```powershell
+ls > listing.txt
+ls >> listing.txt
+```
+
+Input redirection has no `<` operator in PowerShell. Pipe the file in with the `input` helper instead:
+
+```powershell
+# Linux: grep -i error < app.log
+input app.log | grep -i error
+```
+
+For a heredoc (`<<`), use a PowerShell here-string piped into the command:
+
+```powershell
+# Linux: grep -i error <<EOF ... EOF
+@"
+error
+warning
+"@ | grep -i error
+```
+
 Highlights:
 
 - **Pipeline-native** — every command works in `|` chains and emits objects or strings PowerShell expects
