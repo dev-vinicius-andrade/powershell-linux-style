@@ -44,7 +44,8 @@
         'date',
         'hostname',
         'whoami',
-        'clear'
+        'clear',
+        'tree'
     )
     CmdletsToExport   = @()
     VariablesToExport  = @()
