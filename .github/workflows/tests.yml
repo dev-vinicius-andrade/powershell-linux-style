@@ -1,0 +1,41 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PowerShell 7.4.6
+        run: |
+          curl -L -o /tmp/powershell.tar.gz https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/powershell-7.4.6-linux-x64.tar.gz
+          mkdir -p /tmp/pwsh
+          tar -xzf /tmp/powershell.tar.gz -C /tmp/pwsh
+          chmod +x /tmp/pwsh/pwsh
+          sudo ln -sf /tmp/pwsh/pwsh /usr/local/bin/pwsh
+          pwsh --version
+
+      - name: Install Pester 5.7.1
+        run: |
+          pwsh -NoProfile -Command "Set-PSRepository PSGallery -InstallationPolicy Trusted; Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck -AllowClobber; Import-Module Pester -RequiredVersion 5.7.1"
+
+      - name: Run Pester tests
+        run: |
+          pwsh -NoProfile -Command '$result = Invoke-Pester -Path tests/ -Output Detailed -CI -PassThru; if ($result.FailedCount -gt 0) { exit 1 }'
+
+      # Non-blocking: PSScriptAnalyzer not yet verified against this codebase
+      # (no local copy available to confirm a clean pass). Remove
+      # continue-on-error once pre-existing findings are triaged.
+      - name: PSScriptAnalyzer
+        continue-on-error: true
+        run: |
+          pwsh -NoProfile -Command "Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck -AllowClobber; Import-Module PSScriptAnalyzer; \$issues = Invoke-ScriptAnalyzer -Path src/ -Recurse; if (\$issues) { \$issues | Format-Table -AutoSize; exit 1 }"
