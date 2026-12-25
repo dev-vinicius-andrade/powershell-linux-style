@@ -103,7 +103,7 @@ Describe 'tail' {
         }
 
         It '-f -n 1 -FollowSeconds prints last line then appended lines' {
-            $appendJob = Start-Job -ScriptBlock {
+            $appendJob = Start-ThreadJob -ScriptBlock {
                 param($path)
                 Start-Sleep -Milliseconds 600
                 Add-Content -Path $path -Value 'appended-a'
@@ -121,7 +121,7 @@ Describe 'tail' {
         }
 
         It '-f -n 0 -FollowSeconds prints only appended lines' {
-            $appendJob = Start-Job -ScriptBlock {
+            $appendJob = Start-ThreadJob -ScriptBlock {
                 param($path)
                 Start-Sleep -Milliseconds 600
                 Add-Content -Path $path -Value 'new-line-1'
@@ -139,7 +139,7 @@ Describe 'tail' {
         }
 
         It '-f captures lines from two separate appends' {
-            $appendJob = Start-Job -ScriptBlock {
+            $appendJob = Start-ThreadJob -ScriptBlock {
                 param($path)
                 Start-Sleep -Milliseconds 500
                 Add-Content -Path $path -Value 'wave-1'
@@ -157,7 +157,7 @@ Describe 'tail' {
         }
 
         It '-f resets and prints from start after truncation' {
-            $appendJob = Start-Job -ScriptBlock {
+            $appendJob = Start-ThreadJob -ScriptBlock {
                 param($path)
                 Start-Sleep -Milliseconds 500
                 Set-Content -Path $path -Value @('trunc-a', 'trunc-b')
