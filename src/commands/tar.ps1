@@ -40,8 +40,10 @@ function tar {
         [string[]]$Path
     )
 
-    # Resolve the native tar executable
-    $tarCmd = Get-Command tar -CommandType Application -ErrorAction SilentlyContinue
+    # Resolve the native tar executable. Take only the first match:
+    # Get-Command can return several (e.g. /usr/bin/tar and /bin/tar), and
+    # $tarCmd.Source would then be an array that & joins into one bogus path.
+    $tarCmd = Get-Command tar -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $tarCmd) {
         $ex = [System.Management.Automation.CommandNotFoundException]::new("tar: command not found. The native tar executable is required (built into Windows 10+ and most Linux distributions).")
         $err = [System.Management.Automation.ErrorRecord]::new($ex, 'TarBinaryNotFound', 'ObjectNotFound', 'tar')
@@ -141,9 +143,19 @@ function tar {
         }
     }
 
-    # Invoke native tar; write stderr through, check exit code
-    $stdout = & $tarExe @tarArgs 2>&1
-    $exitCode = $LASTEXITCODE
+    # Invoke native tar; write stderr through, check exit code.
+    # Clear LD_LIBRARY_PATH for the child: a host wrapper (e.g. a nix-wrapped
+    # pwsh) may point it at a glibc that the system tar was not built
+    # against, causing "undefined symbol: __pointer_chk_guard, version
+    # GLIBC_PRIVATE" and exit 127. Restore the caller's value afterwards.
+    $savedLdLibraryPath = $env:LD_LIBRARY_PATH
+    try {
+        $env:LD_LIBRARY_PATH = $null
+        $stdout = & $tarExe @tarArgs 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $env:LD_LIBRARY_PATH = $savedLdLibraryPath
+    }
 
     if ($VerboseOutput -or ($modes[0] -eq 'list')) {
         foreach ($line in $stdout) {
